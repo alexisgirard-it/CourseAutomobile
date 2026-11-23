@@ -1,0 +1,69 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam defaultFontColor #192D3B
+skinparam ArrowColor #3D5262
+skinparam dpi 145
+skinparam titleFontSize 20
+skinparam titleFontColor #142E42
+skinparam Padding 5
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam participantBackgroundColor #E7F0F4
+skinparam participantBorderColor #526D80
+skinparam sequenceLifeLineBorderColor #7B909C
+skinparam sequenceGroupBorderColor #617C8F
+skinparam sequenceGroupHeaderFontColor #23475F
+skinparam sequenceParticipantPadding 9
+title Départ, progression et classement
+
+actor Organisateur as O
+participant "ihm : Main" as I
+participant "gestion : GestionCourses" as G
+participant "c : Course" as C
+participant "p : Participation" as P
+
+O -> I : Demander le départ
+I -> G : getCourse()
+G --> I : c ou null
+alt aucune course
+  I --> O : Inviter à créer une course
+else une course existe
+  I -> I : simuler(c)
+  I -> C : demarrer()
+  alt moins de deux inscrites ou départ déjà donné
+    C --> I : départ refusé
+    I --> O : Afficher le motif du refus
+  else départ accepté
+    C --> I : départ donné (tour 0)
+    loop tant que c.estTerminee() est faux
+      I -> C : avancerTour()
+      activate C
+      note over C : Incrémenter le numéro du tour.
+      loop pour chaque participation encore en course
+        C -> P : avancer(distanceTotale, tour)
+        note over P
+          distanceParcourue = min(distanceTotale,
+          distanceParcourue + vitesse)
+          À l’arrivée, tourArrivee prend la valeur de tour.
+        end note
+      end
+      deactivate C
+      I -> C : getParticipations()
+      C --> I : participations du tour
+      I --> O : Afficher les distances
+    end
+    I -> C : classement()
+    note over C
+      Trier par tour d’arrivée, puis par temps théorique
+      (distance totale ÷ vitesse), puis par identifiant.
+    end note
+    C --> I : participations classées
+    I -> C : getTour()
+    C --> I : nombre total de tours
+    I --> O : Afficher le gagnant, les rangs, les distances,\nles tours individuels et le total de tours
+  end
+end
+@enduml

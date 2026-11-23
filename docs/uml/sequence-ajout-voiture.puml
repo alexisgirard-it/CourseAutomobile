@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam defaultFontColor #192D3B
+skinparam ArrowColor #3D5262
+skinparam dpi 145
+skinparam titleFontSize 20
+skinparam titleFontColor #142E42
+skinparam Padding 5
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam participantBackgroundColor #E7F0F4
+skinparam participantBorderColor #526D80
+skinparam sequenceLifeLineBorderColor #7B909C
+skinparam sequenceGroupBorderColor #617C8F
+skinparam sequenceGroupHeaderFontColor #23475F
+skinparam sequenceParticipantPadding 12
+title Ajout d’une voiture
+
+actor Organisateur as O
+participant "ihm : Main" as I
+participant "gestion : GestionCourses" as G
+participant "voitures : List<Voiture>" as L
+
+O -> I : Saisir l’identifiant, le nom,\nla marque et la vitesse
+I -> G : ajouterVoiture(id, nom, marque, vitesse)
+activate G
+G -> G : existante = chercherVoiture(id)
+alt existante ≠ null
+  G --> I : erreur « Identifiant déjà utilisé »
+  I --> O : Afficher le motif du refus
+else existante = null et vitesse ≤ 0
+  G --> I : erreur « La vitesse doit être positive »
+  I --> O : Demander une vitesse supérieure à zéro
+else existante = null et vitesse > 0
+  create participant "v : Voiture" as V
+  G -> V : <<create>>\nVoiture(id, nom, marque, vitesse)
+  G -> L : add(v)
+  G --> I : ajout effectué
+  I --> O : Confirmer l’ajout de la voiture
+end
+deactivate G
+@enduml
