@@ -1,6 +1,7 @@
 package partie1;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Course {
@@ -82,7 +83,28 @@ public class Course {
         if (participations.size() < 2) {
             throw new IllegalStateException("Il faut au moins deux voitures inscrites pour démarrer la course.");
         }
+        for (Participation participation : participations) {
+            if (distanceTotale / participation.getVoiture().getVitesse() > Integer.MAX_VALUE) {
+                throw new IllegalStateException("La course demande trop de tours pour la vitesse de la voiture "
+                        + participation.getVoiture().getId() + ".");
+            }
+        }
         departDonne = true;
+    }
+
+    public void avancerTour() {
+        if (!departDonne) {
+            throw new IllegalStateException("Donne le départ avant de faire avancer la course.");
+        }
+        if (estTerminee()) {
+            return;
+        }
+        tour++;
+        for (Participation participation : participations) {
+            if (!participation.estArrivee()) {
+                participation.avancer(distanceTotale, tour);
+            }
+        }
     }
 
     public boolean estTerminee() {
@@ -95,5 +117,14 @@ public class Course {
             }
         }
         return true;
+    }
+
+    public List<Participation> classement() {
+        if (!estTerminee()) {
+            throw new IllegalStateException("Le classement sera disponible à la fin de la course.");
+        }
+        List<Participation> resultats = getParticipations();
+        Collections.sort(resultats, new ComparateurArrivees());
+        return resultats;
     }
 }
