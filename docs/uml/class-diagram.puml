@@ -1,0 +1,101 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam defaultFontColor #192D3B
+skinparam ArrowColor #3D5262
+skinparam dpi 145
+skinparam titleFontSize 20
+skinparam titleFontColor #142E42
+skinparam Padding 2
+hide circle
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor white
+skinparam classBorderColor #456478
+skinparam classHeaderBackgroundColor #DBEAF1
+skinparam noteBackgroundColor #F6F6EC
+skinparam noteBorderColor #8A8A6E
+skinparam nodesep 135
+skinparam ranksep 66
+
+class Main {
+  +Main(gestion : GestionCourses)
+  +{static} main(args : String[]) : void
+  +menu() : void
+  +modeAutomatique() : void
+  -simuler(c : Course) : void
+}
+class GestionCourses {
+  +GestionCourses()
+  +ajouterVoiture(id : String, nom : String, marque : String, vitesse : double) : void
+  +chercherVoiture(id : String) : Voiture [0..1]
+  +getVoitures() : List<Voiture>
+  +modifierVoiture(nouvelleFiche : Voiture) : void
+  +supprimerVoiture(id : String) : void
+  +creerCourse(id : String, nom : String, distance : double) : void
+  +getCourse() : Course [0..1]
+  +inscrire(id : String) : void
+}
+class Voiture {
+  -id : String {readOnly}
+  -nom : String {readOnly}
+  -marque : String {readOnly}
+  -vitesse : double {readOnly, vitesse > 0}
+  +Voiture(id : String, nom : String, marque : String, vitesse : double)
+  +getId() : String
+  +getNom() : String
+  +getMarque() : String
+  +getVitesse() : double
+}
+class Course {
+  -id : String
+  -nom : String
+  -distanceTotale : double {distanceTotale > 0}
+  -tour : int = 0
+  -departDonne : boolean = false
+  +Course(id : String, nom : String, distance : double)
+  +getId() : String
+  +getNom() : String
+  +getDistanceTotale() : double
+  +getTour() : int
+  +getParticipations() : List<Participation>
+  +inscrire(v : Voiture) : void
+  +contient(id : String) : boolean
+  +demarrer() : void
+  +avancerTour() : void
+  +estTerminee() : boolean
+  +classement() : List<Participation>
+}
+class Participation {
+  -distanceParcourue : double = 0
+  -tourArrivee : int = 0
+  +Participation(v : Voiture)
+  +getVoiture() : Voiture
+  +getDistanceParcourue() : double
+  +getTourArrivee() : int
+  +estArrivee() : boolean
+  +avancer(distanceTotale : double, tour : int) : void
+}
+
+Main "1" -down-> "1\n-gestion" GestionCourses
+GestionCourses "1" -right-> "0..1\n-courseCourante" Course
+GestionCourses "0..1" -down-> "0..*\n-voitures" Voiture
+Course "1" *-down- "0..*\n-participations" Participation
+Participation "0..*" -left-> "1\n-voiture" Voiture
+note top of Course
+  Inscriptions avant le départ, une fois par identifiant.
+  Le départ exige au moins deux voitures.
+  Modification et suppression d’une voiture inscrite
+  sont bloquées jusqu’à la fin ou au remplacement de la course.
+end note
+note bottom of Voiture
+  Modifier une voiture remplace la fiche du même identifiant
+  dans le registre. Les participations de la course terminée
+  conservent la fiche utilisée au départ.
+end note
+note bottom of Participation
+  La distance et le tour d’arrivée sont propres à l’inscription.
+  La participation disparaît avec la course qui la contient.
+end note
+@enduml

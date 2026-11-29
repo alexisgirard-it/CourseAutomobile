@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+skinparam defaultFontColor #192D3B
+skinparam ArrowColor #3D5262
+skinparam dpi 145
+skinparam titleFontSize 20
+skinparam titleFontColor #142E42
+skinparam Padding 5
+left to right direction
+skinparam actorStyle stickman
+skinparam usecaseBackgroundColor #F4F8FA
+skinparam usecaseBorderColor #416078
+skinparam rectangleBorderColor #698293
+skinparam actorBorderColor #334F60
+skinparam nodesep 27
+skinparam ranksep 42
+
+actor "Organisateur" as O
+actor "Programme externe" as Auto
+rectangle "Simulation de courses automobiles" {
+  usecase "Enregistrer une voiture" as Ajouter
+  usecase "Consulter le parc\nou rechercher une voiture" as Lister
+  usecase "Modifier une voiture" as Modifier
+  usecase "Supprimer une voiture" as Supprimer
+  usecase "Configurer une course\net choisir les participantes" as Config
+  usecase "Consulter la\nconfiguration" as Recap
+  usecase "Démarrer la\ncourse configurée" as Lancer
+  usecase "Lancer une\ncourse prédéfinie" as Predef
+  usecase "Simuler la course" as Sim
+  usecase "Revoir le dernier\nclassement" as Result
+}
+O -- Ajouter
+O -- Lister
+O -- Modifier
+O -- Supprimer
+O -- Config
+O -- Recap
+O -- Lancer
+O -- Result
+Auto -- Predef
+Recap .left.> Config : <<extend>>\n[sur demande]
+Lancer ..> Sim : <<include>>
+Predef ..> Sim : <<include>>
+@enduml
