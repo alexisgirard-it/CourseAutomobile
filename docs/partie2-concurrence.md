@@ -1,7 +1,6 @@
 # Partie 2 - Programmation concurrente : Questions de compréhension
 
 ## Exercice 1 - Création et exécution des threads
-
 ### 1. Quelle est la différence entre les méthodes start() et run() ?
 - `start()` lance un nouveau thread d'exécution en Java et demande à la JVM d'exécuter `run()` dans ce thread en parallèle de celui qui a fait l'appel. On ne peut appeler `start()` qu'une seule fois sur une même instance de `Thread` (sinon une `IllegalThreadStateException` est levée).
 - `run()` correspond simplement au corps de la tâche à exécuter (ici la progression de la voiture). Si on appelle `run()` directement comme une méthode classique, aucun nouveau thread n'est créé : le traitement tourne de façon séquentielle dans le thread courant.
@@ -15,7 +14,6 @@ Quand un thread exécute `Thread.sleep(millis)`, il suspend son activité pendan
 --------
 
 ## Exercice 2 - Synchronisation des threads
-
 ### 1. Qu'est-ce qu'une ressource partagée ? Identifier une ressource partagée dans l'application.
 Une ressource partagée est un objet, une donnée ou une structure accessible en lecture et/ou en écriture par plusieurs threads en même temps.
 Dans notre application, la liste/structure du classement partagé (où chaque thread inscrit la voiture à son arrivée) est une ressource partagée. La sortie standard (`System.out`) est aussi partagée entre les threads lorsqu'ils affichent leur progression.
@@ -42,7 +40,6 @@ En partie 1 (simulation séquentielle), l'exécution est déterministe tour par 
 --------
 
 ## Exercice 3 - Coordination et cycle de vie des threads
-
 ### 1. Quel est le rôle de join() ? Que pourrait-il se passer si cette méthode n'était pas utilisée ?
 `join()` permet au thread appelant (par exemple `main`) d'attendre qu'un autre thread ait fini son exécution avant de continuer.
 Sans `join()`, le thread principal peut poursuivre tout de suite et afficher le classement final alors que certaines voitures n'ont pas encore fini la course (classement incomplet ou affiché trop tôt).
@@ -59,7 +56,6 @@ Sans `join()`, le thread principal peut poursuivre tout de suite et afficher le 
 --------
 
 ## Exercice 4 - Pool de threads avec ExecutorService
-
 ### 1. Quel est l'intérêt d'utiliser un pool de threads plutôt que de créer un nouveau thread pour chaque voiture ?
 Utiliser un pool de threads permet de réutiliser des threads déjà créés au lieu d'en instancier/détruire à chaque fois (ce qui coûte du temps et de la mémoire), de borner le nombre de threads actifs pour ne pas surcharger le système, et de mieux organiser la soumission et le suivi des tâches.
 
@@ -73,5 +69,5 @@ Le classement ne reflète plus uniquement la vitesse des voitures : comme les vo
 - `shutdownNow()` refuse les nouvelles tâches, renvoie/annule celles qui attendent encore dans la file sans les démarrer, et tente d'interrompre les threads actuellement en cours d'exécution.
 
 ### 4. Comparer les deux stratégies d'exécution utilisées dans le projet et préciser dans quels cas chacune pourrait être adaptée.
-- Un thread par voiture (`new Thread`) : chaque voiture démarre immédiatement et court en parallèle dès le début ; c'est pertinent quand il y a peu de voitures et qu'on veut un départ simultané de tous les participants.
-- Pool fixe de threads (`ExecutorService`) : le nombre de threads actifs est limité et les tâches supplémentaires attendent dans une file ; c'est plus adapté quand le nombre de tâches est important ou qu'il faut maîtriser strictement les ressources et le degré de concurrence.
+- Un thread par voiture (`new Thread`) : chaque voiture démarre immédiatement et court en parallèle dès le début, c'est pertinent quand il y a peu de voitures et qu'on veut un départ simultané de tous les participants.
+- Pool fixe de threads (`ExecutorService`) : le nombre de threads actifs est limité et les tâches supplémentaires attendent dans une file, c'est plus adapté quand le nombre de tâches est important ou qu'il faut maîtriser strictement les ressources et le degré de concurrence.
