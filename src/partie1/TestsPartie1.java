@@ -41,11 +41,11 @@ public class TestsPartie1 {
     }
 
     private static void testProgression() {
-        Voiture v = new Voiture("V1", "M3", "BMW", 999.0);
+        Voiture v = new Voiture("V1", "M3", "BMW", 20.0);
         Participation p = new Participation(v);
         p.avancer(100.0, 1);
 
-        verifier(Math.abs(p.getDistanceParcourue() - 999.0) < 1e-6, "Distance attendue 20.0 au tour 1");
+        verifier(Math.abs(p.getDistanceParcourue() - 20.0) < 1e-6, "Distance attendue 20.0 au tour 1");
         verifier(!p.estArrivee(), "La voiture ne doit pas encore etre arrivee a 20/100");
     }
 
